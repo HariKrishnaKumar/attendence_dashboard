@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Add the teacher-specific CSS from the original file here */
+         :root { --primary: #4e73df; }
+        body { background-color: #f8f9fc; }
+        .sidebar { background: var(--primary); color: white; width: 250px; min-height: 100vh; position: fixed; top: 0; left: 0; padding-top: 20px; }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .nav-link { color: rgba(255, 255, 255, 0.8); }
+        .nav-link:hover, .nav-link.active { color: white; background: rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="text-center mb-4">
+            <h4 class="mt-3">Attendance System</h4>
+            <p class="text-white-50 small">Teacher Panel</p>
+        </div>
+        <ul class="nav flex-column">
+             <li class="nav-item"><a class="nav-link active" href="/teacher"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+             <li class="nav-item"><a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h4">Teacher Dashboard</h2>
+            <div>Welcome, <span class="fw-bold">{{ user.name }}</span></div>
+        </div>
+        <!-- Teacher-specific content goes here -->
+        <p>Teacher content...</p>
+    </div>
+    <!-- Add Teacher-specific JavaScript here -->
+</body>
+</html>

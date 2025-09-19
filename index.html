@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #0056b3;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        input[type="text"], input[type="password"], input[type="number"], input[type="time"], select {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .logout-btn {
+            background-color: #dc3545;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+        .view {
+            display: none;
+        }
+        .active-view {
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .radio-group label {
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Login View -->
+        <div id="login-view" class="view active-view">
+            <h1>Attendance System Login</h1>
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" placeholder="e.g., admin, teacher1, student1">
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password">
+            </div>
+            <button onclick="handleLogin()">Login</button>
+            <p id="login-error" style="color: red;"></p>
+        </div>
+
+        <!-- Admin View -->
+        <div id="admin-view" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Admin Dashboard</h2>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="grid-container">
+                <div class="card">
+                    <h3>Manage Teachers</h3>
+                    <div class="form-group">
+                        <label for="teacher-id">Teacher ID</label>
+                        <input type="text" id="teacher-id" placeholder="e.g., t002">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher-name">Teacher Name</label>
+                        <input type="text" id="teacher-name" placeholder="e.g., Prof. Davis">
+                    </div>
+                    <button onclick="addTeacher()">Add Teacher</button>
+                    <h4>Current Teachers</h4>
+                    <table id="teachers-table">
+                        <thead><tr><th>ID</th><th>Name</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>Manage Students</h3>
+                    <div class="form-group">
+                        <label for="student-id">Student ID</label>
+                        <input type="text" id="student-id" placeholder="e.g., s004">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-name">Student Name</label>
+                        <input type="text" id="student-name" placeholder="e.g., David">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-division">Division (1-3)</label>
+                        <input type="number" id="student-division" min="1" max="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-semester">Semester (1-6)</label>
+                        <input type="number" id="student-semester" min="1" max="6">
+                    </div>
+                    <button onclick="addStudent()">Add Student</button>
+                    <h4>Current Students</h4>
+                    <table id="students-table">
+                        <thead><tr><th>ID</th><th>Name</th><th>Semester</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+             <div class="card" style="margin-top: 20px;">
+                <h3>Overall Attendance Report</h3>
+                <div id="admin-report-container"></div>
+            </div>
+        </div>
+
+        <!-- Teacher View -->
+        <div id="teacher-view" class="view">
+             <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="teacher-welcome">Teacher Dashboard</h2>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="grid-container">
+                <div class="card">
+                    <h3>Schedule a New Class</h3>
+                    <div class="form-group">
+                        <label for="class-semester">Semester</label>
+                        <select id="class-semester">
+                            <option value="1">Sem 1</option>
+                            <option value="2">Sem 2</option>
+                            <option value="3">Sem 3</option>
+                            <option value="4">Sem 4</option>
+                            <option value="5">Sem 5</option>
+                            <option value="6">Sem 6</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="class-subject">Subject</label>
+                        <input type="text" id="class-subject" placeholder="e.g., Advanced Algorithms">
+                    </div>
+                    <div class="form-group">
+                        <label for="class-start-time">Start Time</label>
+                        <input type="time" id="class-start-time">
+                    </div>
+                     <div class="form-group">
+                        <label for="class-end-time">End Time</label>
+                        <input type="time" id="class-end-time">
+                    </div>
+                    <button onclick="scheduleClass()">Schedule Class</button>
+                    <h4>My Scheduled Classes</h4>
+                    <table id="teacher-classes-table">
+                        <thead><tr><th>Subject</th><th>Semester</th><th>Time</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h3>Take Attendance</h3>
+                    <p>Select a class from 'My Scheduled Classes' to take attendance.</p>
+                    <div id="take-attendance-section" style="display:none;">
+                        <h4 id="attendance-class-title"></h4>
+                        <table id="attendance-sheet">
+                           <thead><tr><th>Student ID</th><th>Name</th><th>Status</th></tr></thead>
+                           <tbody></tbody>
+                        </table>
+                        <button onclick="submitAttendance()">Submit Attendance</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student View -->
+        <div id="student-view" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="student-welcome">Student Dashboard</h2>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            <div class="card">
+                <h3>My Attendance Report</h3>
+                <table id="student-attendance-table">
+                    <thead><tr><th>Subject</th><th>Semester</th><th>Classes Attended</th><th>Total Classes</th><th>Percentage</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000'; // Change if your backend runs elsewhere
+        let currentUser = null;
+
+        // --- View Navigation ---
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
+            document.getElementById(viewId).classList.add('active-view');
+        }
+
+        function logout() {
+            currentUser = null;
+            sessionStorage.removeItem('currentUser');
+            showView('login-view');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('login-error').innerText = '';
+        }
+
+        // --- On Load ---
+        window.onload = () => {
+            const storedUser = sessionStorage.getItem('currentUser');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                navigateToDashboard();
+            } else {
+                showView('login-view');
+            }
+        };
+
+        // --- Login Logic ---
+        async function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('login-error');
+            loginError.innerText = '';
+
+            try {
+                const response = await fetch(`${API_URL}/api/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ username, password, role: '' }) // Role is determined by backend
+                });
+
+                if (!response.ok) {
+                    throw new Error('Invalid credentials');
+                }
+                const data = await response.json();
+                currentUser = data.user;
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                navigateToDashboard();
+            } catch (error) {
+                loginError.innerText = error.message;
+            }
+        }
+        
+        function navigateToDashboard() {
+             if (!currentUser) return;
+            switch(currentUser.role) {
+                case 'admin':
+                    loadAdminDashboard();
+                    break;
+                case 'teacher':
+                    loadTeacherDashboard();
+                    break;
+                case 'student':
+                    loadStudentDashboard();
+                    break;
+            }
+        }
+
+        // --- Admin Functions ---
+        async function loadAdminDashboard() {
+            showView('admin-view');
+            loadTeachers();
+            loadStudents();
+            loadAdminReport();
+        }
+
+        async function loadTeachers() {
+            const response = await fetch(`${API_URL}/api/admin/teachers`);
+            const teachers = await response.json();
+            const tbody = document.querySelector('#teachers-table tbody');
+            tbody.innerHTML = '';
+            teachers.forEach(t => {
+                tbody.innerHTML += `<tr><td>${t._id}</td><td>${t.name}</td><td><button onclick="removeTeacher('${t._id}')">Remove</button></td></tr>`;
+            });
+        }
+
+        async function addTeacher() {
+            const id = document.getElementById('teacher-id').value;
+            const name = document.getElementById('teacher-name').value;
+            if (!id || !name) { alert('Please fill all fields'); return; }
+
+            await fetch(`${API_URL}/api/admin/teachers`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ _id: id, name: name })
+            });
+            loadTeachers();
+            document.getElementById('teacher-id').value = '';
+            document.getElementById('teacher-name').value = '';
+        }
+
+        async function removeTeacher(id) {
+            await fetch(`${API_URL}/api/admin/teachers/${id}`, { method: 'DELETE' });
+            loadTeachers();
+        }
+
+        async function loadStudents() {
+            const response = await fetch(`${API_URL}/api/admin/students`);
+            const students = await response.json();
+            const tbody = document.querySelector('#students-table tbody');
+            tbody.innerHTML = '';
+            students.forEach(s => {
+                tbody.innerHTML += `<tr><td>${s._id}</td><td>${s.name}</td><td>${s.semester}</td><td><button onclick="removeStudent('${s._id}')">Remove</button></td></tr>`;
+            });
+        }
+        
+        async function addStudent() {
+            const id = document.getElementById('student-id').value;
+            const name = document.getElementById('student-name').value;
+            const division = parseInt(document.getElementById('student-division').value);
+            const semester = parseInt(document.getElementById('student-semester').value);
+             if (!id || !name || !division || !semester) { alert('Please fill all fields'); return; }
+
+            await fetch(`${API_URL}/api/admin/students`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ _id: id, name, division, semester })
+            });
+            loadStudents();
+             document.getElementById('student-id').value = '';
+             document.getElementById('student-name').value = '';
+             document.getElementById('student-division').value = '';
+             document.getElementById('student-semester').value = '';
+        }
+
+        async function removeStudent(id) {
+             await fetch(`${API_URL}/api/admin/students/${id}`, { method: 'DELETE' });
+            loadStudents();
+        }
+
+        async function loadAdminReport() {
+            const response = await fetch(`${API_URL}/api/admin/attendance-report`);
+            const report = await response.json();
+            const container = document.getElementById('admin-report-container');
+            container.innerHTML = '';
+
+            for (const sem in report) {
+                const semData = report[sem];
+                let tableHtml = `<h4>Semester ${sem} (Total Classes Taken: ${semData.total_classes})</h4>
+                <table><thead><tr><th>Subject</th><th>Total Present</th><th>Total Absent</th></tr></thead><tbody>`;
+
+                for (const subject in semData.subjects) {
+                    const subData = semData.subjects[subject];
+                    tableHtml += `<tr><td>${subject}</td><td>${subData.present}</td><td>${subData.absent}</td></tr>`;
+                }
+                tableHtml += '</tbody></table>';
+                container.innerHTML += tableHtml;
+            }
+        }
+
+        // --- Teacher Functions ---
+        async function loadTeacherDashboard() {
+            showView('teacher-view');
+            const teacherDetails = await getTeacherDetails(currentUser.details_id);
+            document.getElementById('teacher-welcome').innerText = `Welcome, ${teacherDetails.name}`;
+            loadTeacherClasses();
+        }
+
+        async function getTeacherDetails(id) {
+             const response = await fetch(`${API_URL}/api/admin/teachers`); // A bit of a hack, in a real app would be a /api/teachers/{id} endpoint
+             const teachers = await response.json();
+             return teachers.find(t => t._id === id);
+        }
+
+        async function loadTeacherClasses() {
+             const response = await fetch(`${API_URL}/api/teacher/${currentUser.details_id}/classes`);
+             const classes = await response.json();
+             const tbody = document.querySelector('#teacher-classes-table tbody');
+             tbody.innerHTML = '';
+             classes.forEach(c => {
+                 tbody.innerHTML += `<tr><td>${c.subject}</td><td>${c.semester}</td><td>${c.start_time} - ${c.end_time}</td><td><button onclick="prepareAttendance('${c.id}', ${c.semester}, '${c.subject}')">Take Attendance</button></td></tr>`;
+             });
+        }
+        
+        async function scheduleClass() {
+            const semester = parseInt(document.getElementById('class-semester').value);
+            const subject = document.getElementById('class-subject').value;
+            const start_time = document.getElementById('class-start-time').value;
+            const end_time = document.getElementById('class-end-time').value;
+            if(!subject || !start_time || !end_time) { alert('Please fill all fields'); return; }
+
+            await fetch(`${API_URL}/api/teacher/classes`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: '', teacher_id: currentUser.details_id, semester, subject, start_time, end_time })
+            });
+            loadTeacherClasses();
+            document.getElementById('class-subject').value = '';
+            document.getElementById('class-start-time').value = '';
+            document.getElementById('class-end-time').value = '';
+        }
+
+        let currentClassForAttendance = null;
+        async function prepareAttendance(classId, semester, subject) {
+            currentClassForAttendance = classId;
+            const response = await fetch(`${API_URL}/api/teacher/students-by-sem/${semester}`);
+            const students = await response.json();
+            
+            const attendanceSection = document.getElementById('take-attendance-section');
+            document.getElementById('attendance-class-title').innerText = `Attendance for: ${subject}`;
+            const tbody = document.querySelector('#attendance-sheet tbody');
+            tbody.innerHTML = '';
+
+            students.forEach(s => {
+                tbody.innerHTML += `
+                    <tr data-student-id="${s._id}">
+                        <td>${s._id}</td>
+                        <td>${s.name}</td>
+                        <td class="radio-group">
+                           <label><input type="radio" name="status_${s._id}" value="present" checked> P</label>
+                           <label><input type="radio" name="status_${s._id}" value="absent"> A</label>
+                        </td>
+                    </tr>`;
+            });
+            attendanceSection.style.display = 'block';
+        }
+        
+        async function submitAttendance() {
+            if (!currentClassForAttendance) { alert('No class selected'); return; }
+            const records = [];
+            const rows = document.querySelectorAll('#attendance-sheet tbody tr');
+            rows.forEach(row => {
+                const studentId = row.dataset.studentId;
+                const status = row.querySelector(`input[name="status_${studentId}"]:checked`).value;
+                records.push({ student_id: studentId, status });
+            });
+
+            const today = new Date().toISOString().split('T')[0];
+
+            try {
+                const response = await fetch(`${API_URL}/api/teacher/attendance`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ class_id: currentClassForAttendance, date: today, records })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to submit attendance');
+                }
+                alert('Attendance submitted successfully!');
+                document.getElementById('take-attendance-section').style.display = 'none';
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        // --- Student Functions ---
+        async function loadStudentDashboard() {
+            showView('student-view');
+            const studentDetails = await getStudentDetails(currentUser.details_id);
+            document.getElementById('student-welcome').innerText = `Welcome, ${studentDetails.name}`;
+            loadStudentAttendance();
+        }
+
+        async function getStudentDetails(id) {
+             const response = await fetch(`${API_URL}/api/admin/students`);
+             const students = await response.json();
+             return students.find(s => s._id === id);
+        }
+        
+        async function loadStudentAttendance() {
+            const response = await fetch(`${API_URL}/api/student/${currentUser.details_id}/attendance`);
+            const report = await response.json();
+            const tbody = document.querySelector('#student-attendance-table tbody');
+            tbody.innerHTML = '';
+            report.forEach(r => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${r.subject}</td>
+                        <td>${r.semester}</td>
+                        <td>${r.attended}</td>
+                        <td>${r.total_classes}</td>
+                        <td>${r.percentage}%</td>
+                    </tr>`;
+            });
+        }
+
+    </script>
+</body>
+</html>
